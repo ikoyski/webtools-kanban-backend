@@ -1,4 +1,4 @@
-# WebTools Kanban Backend
+# WebTools Kanban Backend 
 
 REST API for the WebTools Kanban app: multiple boards per user, board-level roles (`VIEWER` / `EDITOR` / `OWNER`), ordered columns and cards, card comments and archiving, and whole-board import/export. Authentication is centralized in the Webtools Identity Server; this service owns only Kanban-local profiles and application data.
 
