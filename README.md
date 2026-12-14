@@ -64,7 +64,7 @@ This starts `postgres:17-alpine` on `localhost:5432` with database `kanban`, use
 
 The repository deliberately contains **no datasource URL, internal API key or Eureka settings**; they come from the Config Server (or environment). With no config in place the app will not start. Pick one:
 
-**Option A: Config Server.** The default `application.yaml` imports `optional:configserver:http://localhost:8089` with basic-auth `user` / `password`. Run a Config Server there that serves the properties in [Configuration](#configuration) for application `webtools-kanban-backend`.
+**Option A: Config Server.** The default-profile document in `application.yaml` imports `optional:configserver:http://localhost:8089` with basic-auth `user` / `password` for local development. The production Docker image activates `homelab` and loads `application-homelab.yaml`; production Compose supplies Config Server credentials and selects the remote `homelab` profile.
 
 **Option B: environment variables only.** Spring's relaxed binding maps each property to an env var. The Config Server import is `optional:`, so an unreachable server only logs a warning.
 
@@ -101,9 +101,9 @@ Spring profiles and the config files in `src/main/resources`:
 
 | File / profile | Behaviour |
 |---|---|
-| `application.yaml` (default) | App name `webtools-kanban-backend`; Config Server at `http://localhost:8089`, credentials `user` / `password` |
-| `application-public.yaml`, `application-test.yaml` | Config Server location and credentials from `CONFIG_SERVER_URL`, `CONFIG_USER`, `CONFIG_PASSWORD` |
-| `private` (set by the Dockerfile) | No `application-private.yaml` exists in this repo; supply the settings externally (mounted file, env vars, or Config Server) |
+| `application.yaml` (default) | Local development on dev-pve; imports the Config Server at `http://localhost:8089` with development credentials. The import document is restricted to the `default` profile. |
+| `application-homelab.yaml` | Production Docker deployment on prod-pve; imports `http://webtools-config-server:8189`. Compose supplies Config Server credentials and selects the remote `homelab` profile. |
+| `application-public.yaml`, `application-test.yaml` | Config Server location and credentials from `CONFIG_SERVER_URL`, `CONFIG_USER`, `CONFIG_PASSWORD`. |
 
 Properties this service needs:
 
@@ -265,7 +265,7 @@ The tests are plain unit tests (Mockito for services, plus a Bean Validation tes
 
 GitHub Actions (`.github/workflows/maven.yml`) runs on pushes and pull requests to `master`: build with JDK 21, `mvn verify` plus SonarCloud analysis ([summary](https://sonarcloud.io/summary/overall?id=ikoyski_webtools-kanban-backend)), then builds and pushes `ikoyski/webtools-kanban-backend:latest` to Docker Hub. Required secrets: `SONAR_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`.
 
-The `Dockerfile` copies `target/*.jar` onto `eclipse-temurin:21-jre-jammy`, exposes 8080 and starts with `-Dspring.profiles.active=private`. Build the jar first (`./mvnw -B clean package`).
+The production `Dockerfile` copies `target/*.jar` onto `eclipse-temurin:21-jre-jammy`, exposes 8080 and starts with `-Dspring.profiles.active=homelab`. The Render-specific `Dockerfile.render` continues to activate `public`. Build the jar first (`./mvnw -B clean package`).
 
 ## Project layout
 
