@@ -263,7 +263,7 @@ Nothing sends email at the moment; the password-reset flow was removed together 
 
 The tests are plain unit tests (Mockito for services, plus a Bean Validation test for the size limits). Testcontainers dependencies are on the test classpath, but no test uses them yet, and there are no controller or database integration tests.
 
-GitHub Actions (`.github/workflows/maven.yml`) runs on pushes and pull requests to `master`: build with JDK 21, `mvn verify` plus SonarCloud analysis ([summary](https://sonarcloud.io/summary/overall?id=ikoyski_webtools-kanban-backend)), then builds and pushes `ikoyski/webtools-kanban-backend:latest` to Docker Hub. Required secrets: `SONAR_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`.
+GitHub Actions (`.github/workflows/maven.yml`) runs on pushes and pull requests to `master`: build with JDK 21, `mvn verify` plus SonarCloud analysis ([summary](https://sonarcloud.io/summary/overall?id=ikoyski_webtools-kanban-backend)). Docker Hub login and image build/push run only on pushes to `master`, publishing `ikoyski/webtools-kanban-backend:latest`. Required secrets: `SONAR_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`.
 
 The production `Dockerfile` copies `target/*.jar` onto `eclipse-temurin:21-jre-jammy`, exposes 8080 and starts with `-Dspring.profiles.active=homelab`. The Render-specific `Dockerfile.render` continues to activate `public`. Build the jar first (`./mvnw -B clean package`).
 
