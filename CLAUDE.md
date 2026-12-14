@@ -14,7 +14,7 @@ docker compose up -d                  # Postgres 17 on :5432 (db/user kanban, pw
 
 - Builds from a source archive without `.git` can fail in `git-commit-id-plugin`; use a clone.
 - The app won't start without datasource properties. They come from a Config Server (default `http://localhost:8089`, `user`/`password`, `optional:`) or env vars. No datasource defaults live in the repo.
-- Profiles: `application.yaml` (default), `application-public.yaml` / `application-test.yaml` (Config Server from `CONFIG_SERVER_URL`/`CONFIG_USER`/`CONFIG_PASSWORD`). The Dockerfile uses profile `private`, for which there is no file in this repo.
+- Profiles: `application.yaml` keeps the localhost:8089 Config Server import in a `default`-only document for dev-pve. `application-homelab.yaml` is used by the production Dockerfile on prod-pve. `application-public.yaml` / `application-test.yaml` use `CONFIG_SERVER_URL` / `CONFIG_USER` / `CONFIG_PASSWORD`.
 
 ## Architecture in one screen
 
@@ -82,7 +82,7 @@ Also: "last owner" violations throw `BadRequestException`, not a 409; `deleteCol
 
 ## CI / deploy
 
-`.github/workflows/maven.yml` (push/PR to `master`): JDK 21 → `mvn -B clean verify` + SonarCloud → Docker Hub login → build and push `ikoyski/webtools-kanban-backend:latest`. The Docker steps have no branch condition, so **pull-request runs also push `latest`**. Dockerfile: `eclipse-temurin:21-jre-jammy`, `ADD target/*.jar`, `-Dspring.profiles.active=private`, port 8080.
+`.github/workflows/maven.yml` (push/PR to `master`): JDK 21 → `mvn -B clean verify` + SonarCloud; Docker Hub login, metadata and image push run only on pushes to `master`. Dockerfile: `eclipse-temurin:21-jre-jammy`, `ADD target/*.jar`, `-Dspring.profiles.active=homelab`, port 8080.
 
 ## Don'ts
 
