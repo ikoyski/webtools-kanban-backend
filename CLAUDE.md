@@ -99,3 +99,7 @@ Also: "last owner" violations throw `BadRequestException`, not a 409; `deleteCol
 
 - The board members API response includes `avatarUrl` alongside `userId`, `email`, `displayName` and `role`.
 - Map `avatarUrl` from `UserEntity.avatarUrl` in list, add-member and role-update responses so clients can consistently display each member's profile image.
+
+## Homelab deployment context
+
+Before changing deployment, routing, profiles, environment variables, secrets, persistence or monitoring, read the private `ikoyski/myhomelab` repository's `docs/agent-start-here.md` and `docs/repository-catalog.md`, then inspect `pve/prod-pve/docker-compose.yaml`, the applicable Caddy and Config Server files, and live state. This repository is the application source, not proof of a running deployment. Never guess private host/port/mount/secret values or claim the service is healthy from CI alone. Keep the Homelab MCP OAuth resource and identity boundary separate from Kanban API/MCP integration.

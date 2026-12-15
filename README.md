@@ -287,3 +287,11 @@ src/main/resources/db/migration/   Flyway V1 (flattened) + V2 (one-time user-dat
 ## License
 
 See [LICENSE](LICENSE).
+
+## Homelab deployment context
+
+This repository owns the Kanban REST API and application data model. In the homelab it is a private backend behind the API Gateway; it is not the static frontend and should not be exposed directly as an unauthenticated public origin.
+
+Private deployment owner: `ikoyski/myhomelab`, `pve/prod-pve/`, including the backend service and dedicated Kanban PostgreSQL state.
+
+The application repository owns implementation and tests; the private homelab repository owns the deployment definition, host assignment, published ports, Caddy/Cloudflare routes, persistent volumes and operational runbooks. Read `ikoyski/myhomelab/docs/agent-start-here.md` and `docs/repository-catalog.md` there, then inspect the target guest's Compose/Caddy/configuration before operating. If you lack access to that private repository, do not infer private addresses, ports, routes, mounts, credentials or live health. Do not duplicate private allowlists, OAuth client details, tokens, certificates or host mappings into this repository.
